@@ -5,12 +5,16 @@ export const SettingsContext = createContext<any>(null);
 
 export const SettingsProvider = ({ children }: { children: React.ReactNode }) => {
   const [panelName, setPanelName] = useState<string>("OA PANEL");
+  const [discordTicketUrl, setDiscordTicketUrl] = useState<string>("");
 
   const fetchSettings = async () => {
     try {
       const res = await axios.get("/api/settings");
       if (res.data.panelName) {
         setPanelName(res.data.panelName);
+      }
+      if (typeof res.data.discordTicketUrl === "string") {
+        setDiscordTicketUrl(res.data.discordTicketUrl);
       }
     } catch (e) {}
   };
@@ -20,7 +24,15 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
   }, []);
 
   return (
-    <SettingsContext.Provider value={{ panelName, setPanelName, fetchSettings }}>
+    <SettingsContext.Provider
+      value={{
+        panelName,
+        setPanelName,
+        discordTicketUrl,
+        setDiscordTicketUrl,
+        fetchSettings,
+      }}
+    >
       {children}
     </SettingsContext.Provider>
   );

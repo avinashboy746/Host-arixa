@@ -22,6 +22,7 @@ import {
   type HostingCategory,
   type HostingPlan,
 } from "../data/hostingCategories";
+import { useSettings } from "../context/SettingsContext";
 
 const ICON_MAP: Record<HostingCategory["icon"], React.ReactNode> = {
   server: <Server className="w-5 h-5" strokeWidth={1.75} />,
@@ -57,7 +58,9 @@ export default function HostingCategoriesSection() {
   );
   const [copied, setCopied] = useState(false);
 
-  const hasInviteUrl = Boolean(DISCORD_TICKET_URL);
+  const { discordTicketUrl } = useSettings() || {};
+  const activeDiscordUrl = (discordTicketUrl || DISCORD_TICKET_URL || "").trim();
+  const hasInviteUrl = /^https?:\/\//i.test(activeDiscordUrl);
 
   const visibleCategories =
     activeFilter === "all"
@@ -89,7 +92,7 @@ export default function HostingCategoriesSection() {
     if (hasInviteUrl) {
       return (
         <a
-          href={DISCORD_TICKET_URL}
+          href={activeDiscordUrl}
           target="_blank"
           rel="noopener noreferrer"
           className={`inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#6470f5] to-[#4f5ce0] hover:from-[#707bf7] hover:to-[#5865f2] text-white font-semibold shadow-[0_6px_20px_rgba(88,101,242,0.28)] transition-all duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${sizeClasses}`}
@@ -450,12 +453,12 @@ export default function HostingCategoriesSection() {
                   )}
                 </button>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Admin setup: add your Discord server invite link to{" "}
-                  <code className="font-mono text-slate-200 bg-white/[0.06] px-1.5 py-0.5 rounded">
-                    VITE_DISCORD_TICKET_URL
-                  </code>{" "}
-                  in <code className="font-mono text-slate-200">.env</code> so
-                  every button opens Discord directly.
+                  Admin setup: sign in to the dashboard and paste your Discord
+                  invite link in{" "}
+                  <span className="text-slate-200 font-medium">
+                    Settings → Platform Preferences
+                  </span>
+                  . Every order button will open Discord automatically.
                 </p>
               </div>
             </motion.div>

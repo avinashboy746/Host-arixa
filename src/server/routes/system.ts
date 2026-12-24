@@ -70,12 +70,28 @@ router.delete("/users/:id", async (req, res) => {
 
 router.put("/settings", async (req, res) => {
   const user = (req as any).user;
-  if(user.role !== "admin") return res.status(403).json({ error: "Forbidden"});
-  const { panelName } = req.body;
+  if (user.role !== "admin") return res.status(403).json({ error: "Forbidden" });
+  const { panelName, discordTicketUrl } = req.body;
   const settings = await readJSON("settings.json") || {};
-  settings.panelName = panelName || "JTG Panel";
+
+  if (typeof panelName === "string") {
+    settings.panelName = panelName.trim() || "OA PANEL";
+  }
+
+  if (typeof discordTicketUrl === "string") {
+    const trimmed = discordTicketUrl.trim();
+    if (trimmed && !/^https?:\/\//i.test(trimmed)) {
+      return res.status(400).json({ error: "Discord link must start with https:// or http://" });
+    }
+    settings.discordTicketUrl = trimmed;
+  }
+
   await writeJSON("settings.json", settings);
-  res.json({ success: true });
+  res.json({
+    success: true,
+    panelName: settings.panelName || "OA PANEL",
+    discordTicketUrl: settings.discordTicketUrl || "",
+  });
 });
 
 export default router;

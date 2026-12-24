@@ -13,7 +13,10 @@ router.use("/system", systemRoutes);
 
 router.get("/settings", async (req, res) => {
   const settings = await readJSON("settings.json") || {};
-  res.json({ panelName: settings.panelName || "OA PANEL" });
+  res.json({
+    panelName: settings.panelName || "OA PANEL",
+    discordTicketUrl: settings.discordTicketUrl || "",
+  });
 });
 
 export default router;

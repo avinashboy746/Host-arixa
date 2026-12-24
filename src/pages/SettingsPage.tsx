@@ -7,16 +7,23 @@ import { Shield, User, Trash2, Layout } from "lucide-react";
 
 export default function SettingsPage() {
   const { user } = useAuth();
-  const { panelName, fetchSettings } = useSettings();
+  const { panelName, discordTicketUrl, fetchSettings } = useSettings();
   const [users, setUsers] = useState<any[]>([]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("user");
   const [newPanelName, setNewPanelName] = useState(panelName);
+  const [newDiscordUrl, setNewDiscordUrl] = useState(discordTicketUrl || "");
+  const [settingsFeedback, setSettingsFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [userFeedback, setUserFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   useEffect(() => {
     setNewPanelName(panelName);
   }, [panelName]);
+
+  useEffect(() => {
+    setNewDiscordUrl(discordTicketUrl || "");
+  }, [discordTicketUrl]);
 
   const fetchUsers = async () => {
     if (user.role !== "admin") return;
@@ -32,14 +39,15 @@ export default function SettingsPage() {
 
   const createUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    setUserFeedback(null);
     try {
       await axios.post("/api/system/users", { username, password, role });
       setUsername("");
       setPassword("");
       fetchUsers();
-      alert("User created successfully");
+      setUserFeedback({ type: "success", message: "User created successfully." });
     } catch (e: any) {
-      alert(e.response?.data?.error || "Error creating user");
+      setUserFeedback({ type: "error", message: e.response?.data?.error || "Error creating user." });
     }
   };
 
@@ -93,31 +101,70 @@ export default function SettingsPage() {
           <form 
             onSubmit={async (e) => {
               e.preventDefault();
+              setSettingsFeedback(null);
               try {
-                await axios.put("/api/system/settings", { panelName: newPanelName });
-                fetchSettings();
-                alert("Settings updated successfully");
+                await axios.put("/api/system/settings", {
+                  panelName: newPanelName,
+                  discordTicketUrl: newDiscordUrl,
+                });
+                await fetchSettings();
+                setSettingsFeedback({
+                  type: "success",
+                  message: "Settings saved. Order buttons now use this Discord link immediately.",
+                });
               } catch (err: any) {
-                alert(err.response?.data?.error || "Error updating settings");
+                setSettingsFeedback({
+                  type: "error",
+                  message: err.response?.data?.error || "Error updating settings.",
+                });
               }
             }}
-            className="relative z-10"
+            className="relative z-10 space-y-5 max-w-xl"
           >
-            <div className="max-w-md">
+            <div>
               <label className="block text-sm font-medium text-zinc-400 mb-1.5">Panel Name</label>
-              <div className="flex gap-3">
-                <input 
-                  required 
-                  value={newPanelName} 
-                  onChange={e => setNewPanelName(e.target.value)} 
-                  type="text" 
-                  className="flex-1 bg-white/[0.03] border border-white/10 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-white transition-all shadow-inner outline-none" 
-                />
-                <button type="submit" className="bg-white text-zinc-900 hover:bg-zinc-200 font-semibold px-6 py-2.5 rounded-xl transition-all shadow-sm active:scale-[0.98] whitespace-nowrap">
-                  Save
-                </button>
-              </div>
+              <input 
+                required 
+                value={newPanelName} 
+                onChange={e => setNewPanelName(e.target.value)} 
+                type="text" 
+                placeholder="OA PANEL"
+                className="w-full bg-white/[0.03] border border-white/10 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-white transition-all shadow-inner outline-none" 
+              />
             </div>
+
+            <div>
+              <label className="block text-sm font-medium text-zinc-400 mb-1.5">
+                Discord Ticket / Server Invite Link
+              </label>
+              <input 
+                value={newDiscordUrl} 
+                onChange={e => setNewDiscordUrl(e.target.value)} 
+                type="url" 
+                placeholder="https://discord.gg/your-invite"
+                className="w-full bg-white/[0.03] border border-white/10 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-white placeholder:text-zinc-600 transition-all shadow-inner outline-none" 
+              />
+              <p className="text-xs text-zinc-500 mt-1.5">
+                Used by every <span className="text-zinc-300">Order on Discord</span> button on the login and plans page. No rebuild needed.
+              </p>
+            </div>
+
+            {settingsFeedback && (
+              <div
+                role="status"
+                className={`text-sm rounded-xl px-4 py-2.5 border ${
+                  settingsFeedback.type === "success"
+                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                    : "bg-red-500/10 border-red-500/30 text-red-300"
+                }`}
+              >
+                {settingsFeedback.message}
+              </div>
+            )}
+
+            <button type="submit" className="bg-white text-zinc-900 hover:bg-zinc-200 font-semibold px-6 py-2.5 rounded-xl transition-all shadow-sm active:scale-[0.98] whitespace-nowrap cursor-pointer">
+              Save Preferences
+            </button>
           </form>
         </div>
       )}
@@ -147,7 +194,19 @@ export default function SettingsPage() {
                     <option value="admin" className="bg-zinc-900">Administrator</option>
                   </select>
                 </div>
-                <button type="submit" className="w-full mt-2 bg-white text-zinc-900 hover:bg-zinc-200 font-semibold py-2.5 rounded-xl transition-all shadow-sm active:scale-[0.98]">
+                {userFeedback && (
+                  <div
+                    role="status"
+                    className={`text-xs rounded-xl px-3 py-2 border ${
+                      userFeedback.type === "success"
+                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                        : "bg-red-500/10 border-red-500/30 text-red-300"
+                    }`}
+                  >
+                    {userFeedback.message}
+                  </div>
+                )}
+                <button type="submit" className="w-full mt-2 bg-white text-zinc-900 hover:bg-zinc-200 font-semibold py-2.5 rounded-xl transition-all shadow-sm active:scale-[0.98] cursor-pointer">
                   Create Identity
                 </button>
               </form>
