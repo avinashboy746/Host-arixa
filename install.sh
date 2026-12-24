@@ -88,7 +88,7 @@ echo ""
 read -rp "  Source [A=Local folder / B=GitHub URL] (B): " SRC; SRC="${SRC:-B}"
 read -rp "  Install folder [$DIR]: " CDIR; DIR="${CDIR:-$DIR}"
 read -rp "  Port [$PORT]: " CPORT; PORT="${CPORT:-$PORT}"
-REPO="https://github.com/avinashboy746/oa-panel.git"
+REPO="https://github.com/avinashboy746/Host-arixa.git"
 if [[ "${SRC^^}" == "B" ]]; then
   read -rp "  GitHub repo URL [$REPO]: " CREPO
   REPO="${CREPO:-$REPO}"
