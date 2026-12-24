@@ -9,23 +9,41 @@ import mcDashboardBanner from "../assets/images/mc_dashboard_banner_179809041051
 export default function Dashboard() {
   const [stats, setStats] = useState<any>(null);
   const [servers, setServers] = useState<any[]>([]);
+  const [error, setError] = useState<string>("");
   const { user } = useAuth();
 
+  const fetchData = async () => {
+    try {
+      const [statsRes, serversRes] = await Promise.all([
+        axios.get("/api/system/stats"),
+        axios.get("/api/servers")
+      ]);
+      setStats(statsRes.data);
+      setServers(Array.isArray(serversRes.data) ? serversRes.data : []);
+      setError("");
+    } catch (e: any) {
+      setError(e.response?.data?.error || "Unable to load dashboard data.");
+    }
+  };
+
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [statsRes, serversRes] = await Promise.all([
-          axios.get("/api/system/stats"),
-          axios.get("/api/servers")
-        ]);
-        setStats(statsRes.data);
-        setServers(serversRes.data);
-      } catch(e){}
-    };
     fetchData();
     const interval = setInterval(fetchData, 5000);
     return () => clearInterval(interval);
   }, []);
+
+  if (!stats && error) return (
+    <div className="h-full flex flex-col items-center justify-center p-8 text-center">
+      <p className="text-red-300 text-sm mb-4">{error}</p>
+      <button
+        type="button"
+        onClick={fetchData}
+        className="px-4 py-2 rounded-xl bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition-colors cursor-pointer"
+      >
+        Retry
+      </button>
+    </div>
+  );
 
   if (!stats) return (
     <div className="h-full flex items-center justify-center p-8">

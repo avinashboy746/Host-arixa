@@ -60,9 +60,10 @@ echo "  2) Update OA PANEL"
 echo "  3) Create / Reset Admin User"
 echo "  4) Restart & Check Status"
 echo "  5) View Panel Logs"
-echo "  6) Exit"
+echo "  6) Connect Domain + Free SSL (Nginx)"
+echo "  7) Exit"
 echo ""
-CHOICE="$(ask "Enter number [1-6] (default 1): " "1")"
+CHOICE="$(ask "Enter number [1-7] (default 1): " "1")"
 
 case "$CHOICE" in
   2)
@@ -97,12 +98,50 @@ case "$CHOICE" in
     exit 0
     ;;
   6)
+    DOMAIN="$(ask "Enter your domain (e.g. panel.example.com): " "")"
+    [[ -n "$DOMAIN" ]] || fail "Domain is required."
+    PPORT="$(ask "Panel port running on VPS [Enter for 6767]: " "6767")"
+    EMAIL="$(ask "Email for free SSL certificate: " "")"
+    say "Installing Nginx & Certbot..."
+    export DEBIAN_FRONTEND=noninteractive
+    $SUDO apt-get update -y
+    $SUDO apt-get install -y nginx certbot python3-certbot-nginx
+    $SUDO tee "/etc/nginx/sites-available/oa-panel" >/dev/null <<NGX
+server {
+    listen 80;
+    server_name ${DOMAIN};
+    client_max_body_size 1024M;
+
+    location / {
+        proxy_pass http://127.0.0.1:${PPORT};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+}
+NGX
+    $SUDO ln -sf /etc/nginx/sites-available/oa-panel /etc/nginx/sites-enabled/oa-panel
+    $SUDO rm -f /etc/nginx/sites-enabled/default
+    $SUDO nginx -t
+    $SUDO systemctl reload nginx
+    if [[ -n "$EMAIL" ]]; then
+      say "Requesting free SSL certificate for ${DOMAIN}..."
+      $SUDO certbot --nginx -d "${DOMAIN}" --non-interactive --agree-tos -m "${EMAIL}" --redirect || warn "SSL failed — make sure your domain DNS A-record points to this VPS IP, then re-run option 6."
+    fi
+    ok "Domain connected: https://${DOMAIN}"
+    exit 0
+    ;;
+  7)
     exit 0
     ;;
   1)
     ;;
   *)
-    fail "Please enter a valid number between 1 and 6."
+    fail "Please enter a valid number between 1 and 7."
     ;;
 esac
 
@@ -122,7 +161,11 @@ ok "System tools ready."
 # Step 2: Node.js 22
 say "[2/6] Checking Node.js..."
 if need_node22; then
-  curl -fsSL https://deb.nodesource.com/setup_22.x | $SUDO -E bash -
+  if [[ "${EUID}" -eq 0 ]]; then
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  else
+    curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+  fi
   $SUDO apt-get install -y nodejs
 fi
 ok "Using Node.js $(node -v) and npm $(npm -v)."
