@@ -48,7 +48,7 @@ export const createServerContainer = async (serverData: any) => {
 
   const container = await docker.createContainer({
     Image: DOCKER_IMAGE,
-    name: `jtg-server-${serverData.id}`,
+    name: `oa-server-${serverData.id}`,
     Tty: true,
     OpenStdin: true,
     StdinOnce: false,

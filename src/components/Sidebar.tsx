@@ -3,6 +3,7 @@ import { Server, LayoutDashboard, Plus, LogOut, X, Settings } from "lucide-react
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { motion } from "framer-motion";
+import oaBotLogo from "../assets/images/oa_bot_logo_1798089269814.jpg";
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {
   const location = useLocation();
@@ -29,8 +30,13 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
       )}
       
       <div className="px-6 mb-10 mt-2 flex items-center gap-3">
-        <div className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 shadow-[0_0_15px_rgba(99,102,241,0.5)] flex-shrink-0">
-          <Server className="w-4 h-4 text-white" />
+        <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-[#081020] border border-blue-400/25 shadow-[0_0_16px_rgba(59,130,246,0.28)] flex-shrink-0">
+          <img
+            src={oaBotLogo}
+            alt="OA PANEL logo"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+          />
         </div>
         <h1 className="text-xl font-bold text-white tracking-tight truncate">
           {panelName}

@@ -4,7 +4,7 @@ import axios from "axios";
 export const AuthContext = createContext<any>(null);
 
 // Set initial Authorization header synchronously so protected routes never race on mount
-const initialToken = typeof window !== "undefined" ? localStorage.getItem("jtg_token") : null;
+const initialToken = typeof window !== "undefined" ? localStorage.getItem("oa_token") : null;
 if (initialToken) {
   axios.defaults.headers.common["Authorization"] = `Bearer ${initialToken}`;
 }
@@ -25,7 +25,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         })
         .catch(() => {
           setToken(null);
-          localStorage.removeItem("jtg_token");
+          localStorage.removeItem("oa_token");
           delete axios.defaults.headers.common["Authorization"];
           setUser(null);
           setLoading(false);
@@ -37,9 +37,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [token]);
 
   const login = (newToken: string, newUser: any) => {
-    // CRITICAL: set header synchronously BEFORE navigate("/") mounts Dashboard
     axios.defaults.headers.common["Authorization"] = `Bearer ${newToken}`;
-    localStorage.setItem("jtg_token", newToken);
+    localStorage.setItem("oa_token", newToken);
     setToken(newToken);
     setUser(newUser);
   };
@@ -47,7 +46,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = () => {
     setToken(null);
     setUser(null);
-    localStorage.removeItem("jtg_token");
+    localStorage.removeItem("oa_token");
     delete axios.defaults.headers.common["Authorization"];
   };
 
