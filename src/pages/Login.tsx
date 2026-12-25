@@ -7,6 +7,7 @@ import { ArrowDown, AlertCircle, Loader2 } from "lucide-react";
 import oaBotLogo from "../assets/images/oa_bot_logo_1798089269814.jpg";
 import mcHeroBanner from "../assets/images/mc_hero_banner_1798090409833.jpg";
 import HostingCategoriesSection from "../components/HostingCategoriesSection";
+import { useSettings } from "../context/SettingsContext";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -17,6 +18,10 @@ export default function Login() {
   const [bannerError, setBannerError] = useState(false);
 
   const { login } = useAuth();
+  const { panelName, logoUrl, loginBannerUrl } = useSettings() || {};
+  const activeName = panelName || "OA PANEL";
+  const activeLogo = logoUrl || oaBotLogo;
+  const activeBanner = loginBannerUrl || mcHeroBanner;
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -40,7 +45,7 @@ export default function Login() {
       <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         {!bannerError && (
           <motion.img
-            src={mcHeroBanner}
+            src={activeBanner}
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setBannerError(true)}
@@ -89,26 +94,26 @@ export default function Login() {
         <a
           href="#login"
           className="flex items-center gap-3 group shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 rounded-xl"
-          aria-label="OA PANEL Home"
+          aria-label={`${activeName} Home`}
         >
           <span
             className="text-lg sm:text-xl font-bold tracking-tight text-white group-hover:text-blue-200 transition-colors"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            OA PANEL
+            {activeName}
           </span>
           <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-[#081020] border border-blue-400/25 shadow-[0_0_24px_rgba(59,130,246,0.22)] shrink-0">
             {!logoError ? (
               <img
-                src={oaBotLogo}
-                alt="OA BOT logo"
+                src={activeLogo}
+                alt={`${activeName} logo`}
                 referrerPolicy="no-referrer"
                 onError={() => setLogoError(true)}
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-600/30 to-slate-900 text-blue-200 font-bold text-sm">
-                OA
+                {activeName.slice(0, 2).toUpperCase()}
               </div>
             )}
           </div>
@@ -201,7 +206,7 @@ export default function Login() {
                   className="text-2xl font-bold text-white tracking-tight"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
-                  Sign in to OA PANEL
+                  Sign in to {activeName}
                 </h2>
                 <p className="mt-2 text-sm text-slate-400 leading-relaxed">
                   Enter the username and password provided in your Discord
@@ -295,7 +300,7 @@ export default function Login() {
 
       {/* Minimal Footer */}
       <footer className="relative z-10 w-full max-w-6xl mx-auto px-6 sm:px-10 py-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-        <p>© {new Date().getFullYear()} OA PANEL. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} {activeName}. All rights reserved.</p>
         <a
           href="#login"
           className="hover:text-slate-300 transition-colors whitespace-nowrap"

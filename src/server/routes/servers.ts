@@ -1,7 +1,7 @@
 import express from "express";
 import path from "path";
 import { requireAuth } from "../middleware/auth.js";
-import { getServers, createServer, getServer, deleteServer, startServer, stopServer, restartServer, changeServerVersion, getFiles, uploadFile, deleteFile, renameFile, saveFileContent, sendCommand, getServerStats, updateOwner, updateIpAlias, getBackups, createBackup, downloadBackup, deleteBackup, unzipFile, zipFiles } from "../controllers/servers.js";
+import { getServers, createServer, getServer, deleteServer, startServer, stopServer, restartServer, changeServerVersion, getFiles, uploadFile, deleteFile, renameFile, saveFileContent, sendCommand, getServerStats, updateOwner, updateIpAlias, updateServerMeta, getBackups, createBackup, downloadBackup, deleteBackup, unzipFile, zipFiles, getInstalledPlugins, searchPlugins, installPlugin, deletePlugin } from "../controllers/servers.js";
 import multer from "multer";
 
 const router = express.Router();
@@ -16,6 +16,7 @@ router.get("/:id/stats", getServerStats);
 router.delete("/:id", deleteServer);
 router.put("/:id/owner", updateOwner);
 router.put("/:id/ipalias", updateIpAlias);
+router.put("/:id/meta", updateServerMeta);
 
 router.put("/:id/version", changeServerVersion);
 
@@ -32,6 +33,12 @@ router.post("/:id/files/save", saveFileContent);
 router.post("/:id/files/unzip", unzipFile);
 router.post("/:id/files/zip", zipFiles);
 router.delete("/:id/files", deleteFile);
+
+// Plugin installer endpoints (Modrinth proxy)
+router.get("/:id/plugins/installed", getInstalledPlugins);
+router.get("/:id/plugins/search", searchPlugins);
+router.post("/:id/plugins/install", installPlugin);
+router.delete("/:id/plugins/:filename", deletePlugin);
 
 // Backup endpoints
 router.get("/:id/backups", getBackups);

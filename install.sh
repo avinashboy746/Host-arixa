@@ -233,13 +233,13 @@ setup_cloudflare_tunnel() {
 }
 
 banner
-echo -e "  ${C}1${N}) Install on VPS (IP:Port)     ${C}5${N}) Restart & Status"
-echo -e "  ${C}2${N}) CodeSandbox / No-Root Mode   ${C}6${N}) Live Logs"
-echo -e "  ${C}3${N}) Update OA PANEL              ${C}7${N}) Cloudflare Tunnel (Token)"
-echo -e "  ${C}4${N}) Create / Reset Admin         ${C}8${N}) Nginx + Free SSL"
-echo -e "  ${C}9${N}) Exit\n"
+echo -e "  ${C}1${N}) Install on VPS (IP:Port)     ${C}6${N}) Live Logs"
+echo -e "  ${C}2${N}) CodeSandbox / No-Root Mode   ${C}7${N}) Cloudflare Tunnel (Token)"
+echo -e "  ${C}3${N}) Update OA PANEL              ${C}8${N}) Nginx + Free SSL"
+echo -e "  ${C}4${N}) Create / Reset Admin         ${C}9${N}) VPS Node Setup (Docker)"
+echo -e "  ${C}5${N}) Restart & Status             ${C}10${N}) Exit\n"
 
-CHOICE="$(ask "  Select [1-9] (Enter = 1): " "1")"
+CHOICE="$(ask "  Select [1-10] (Enter = 1): " "1")"
 
 case "$CHOICE" in
   1)
@@ -411,6 +411,24 @@ NGX
     echo -e "\n  ${G}✔ Domain ready: https://${DOMAIN}${N}\n"
     ;;
 
-  9) exit 0 ;;
-  *) echo -e "  ${R}✖ Enter 1 to 9.${N}"; exit 1 ;;
+  9)
+    NODE_PORT="$(ask "  Node Daemon Port [Enter = 8080]: " "8080")"
+    valid_port "$NODE_PORT" || { echo -e "  ${R}✖ Invalid port: $NODE_PORT${N}"; exit 1; }
+    if command -v docker >/dev/null 2>&1; then
+      $SUDO systemctl enable --now docker >/dev/null 2>&1 || true
+      printf "  ${G}✔${N} Docker engine ready\n"
+    else
+      spin "Installing Docker engine" bash -c "curl -fsSL https://get.docker.com | $SUDO sh && $SUDO systemctl enable --now docker" || exit 1
+    fi
+    open_firewall "$NODE_PORT"
+    open_firewall "25565"
+    echo -e "\n  ${G}╭────────────────────────────────────────────────────────╮${N}"
+    echo -e "  ${G}│            VPS NODE PREREQUISITES READY                │${N}"
+    echo -e "  ${G}╰────────────────────────────────────────────────────────╯${N}"
+    echo -e "  ${Y}1.${N} Open OA PANEL → ${C}Nodes${N} → Register this VPS IP ($(get_public_ip))"
+    echo -e "  ${Y}2.${N} Copy the generated ${C}Node Token${N} and keep port ${C}${NODE_PORT}${N} open.\n"
+    ;;
+
+  10) exit 0 ;;
+  *) echo -e "  ${R}✖ Enter 1 to 10.${N}"; exit 1 ;;
 esac

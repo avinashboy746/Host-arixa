@@ -27,6 +27,7 @@ fs.ensureDirSync(path.join(DATA_DIR, "temp"));
 if (!fs.existsSync(path.join(DATA_DIR, "users.json"))) fs.writeFileSync(path.join(DATA_DIR, "users.json"), "[]");
 if (!fs.existsSync(path.join(DATA_DIR, "servers.json"))) fs.writeFileSync(path.join(DATA_DIR, "servers.json"), "[]");
 if (!fs.existsSync(path.join(DATA_DIR, "settings.json"))) fs.writeFileSync(path.join(DATA_DIR, "settings.json"), "{}");
+if (!fs.existsSync(path.join(DATA_DIR, "nodes.json"))) fs.writeFileSync(path.join(DATA_DIR, "nodes.json"), "[]");
 
 import { attachContainerSocket, getContainerLogs } from "./src/server/services/docker.js";
 

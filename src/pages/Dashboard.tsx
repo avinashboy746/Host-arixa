@@ -4,6 +4,7 @@ import { Server, Activity, HardDrive, Cpu, MemoryStick, ChevronRight } from "luc
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useSettings } from "../context/SettingsContext";
 import mcDashboardBanner from "../assets/images/mc_dashboard_banner_1798090410516.jpg";
 
 export default function Dashboard() {
@@ -11,6 +12,9 @@ export default function Dashboard() {
   const [servers, setServers] = useState<any[]>([]);
   const [error, setError] = useState<string>("");
   const { user } = useAuth();
+  const { panelName, serverBannerUrl } = useSettings() || {};
+  const activeBanner = serverBannerUrl || mcDashboardBanner;
+  const activeName = panelName || "OA PANEL";
 
   const fetchData = async () => {
     try {
@@ -65,11 +69,6 @@ export default function Dashboard() {
     }
   };
 
-  const itemAnim = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
-  };
-
   return (
     <motion.div 
       initial={{ opacity: 0, y: 15 }}
@@ -78,22 +77,25 @@ export default function Dashboard() {
       transition={{ duration: 0.4, ease: "easeOut" }}
       className="p-5 md:p-10 max-w-7xl mx-auto"
     >
-      <div className="relative rounded-3xl overflow-hidden border border-blue-400/15 bg-[#070d1a] mb-10 shadow-2xl">
+      <div
+        className="relative rounded-3xl overflow-hidden bg-[#070d1a] mb-10 shadow-2xl"
+        style={{ border: "1px solid var(--oa-accent-border)" }}
+      >
         <img
-          src={mcDashboardBanner}
+          src={activeBanner}
           alt=""
           referrerPolicy="no-referrer"
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-right opacity-55 pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-55 pointer-events-none"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#04070f]/95 via-[#050914]/78 to-[#050914]/35 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-r from-[#04070f]/95 via-[#050914]/75 to-[#050914]/35 pointer-events-none"
           aria-hidden="true"
         />
         <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between p-6 sm:p-8 lg:p-10 gap-4 min-h-[168px]">
           <div>
-            <p className="text-xs font-medium tracking-wide text-blue-400 mb-2">
-              OA PANEL
+            <p className="text-xs font-medium tracking-wide mb-2" style={{ color: "var(--oa-accent)" }}>
+              {activeName}
             </p>
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white mb-2">
               System Overview

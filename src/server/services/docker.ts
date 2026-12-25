@@ -23,16 +23,26 @@ export const getPaperVersions = async () => {
 
 const DOCKER_IMAGE = "itzg/minecraft-server";
 
+const DOCKER_IMAGES: Record<string, string> = {
+  minecraft: "itzg/minecraft-server",
+  "discord-bot": "node:22-alpine",
+  web: "nginx:alpine",
+  game: "itzg/minecraft-server",
+};
+
 export const createServerContainer = async (serverData: any) => {
   if (isSandbox) {
     mockState[serverData.id] = false;
     return "mock-container-id-" + serverData.id;
   }
 
+  const serverType = typeof serverData.type === "string" ? serverData.type : "minecraft";
+  const image = DOCKER_IMAGES[serverType] || DOCKER_IMAGE;
+
   // Pull image if not exists
-  console.log(`Ensuring ${DOCKER_IMAGE} is pulled...`);
+  console.log(`Ensuring ${image} is pulled...`);
   await new Promise((resolve, reject) => {
-    docker.pull(DOCKER_IMAGE, (err: any, stream: any) => {
+    docker.pull(image, (err: any, stream: any) => {
       if (err) return reject(err);
       docker.modem.followProgress(stream, onFinished, onProgress);
       function onFinished(err: any, output: any) {
@@ -46,8 +56,57 @@ export const createServerContainer = async (serverData: any) => {
   const serverDir = path.join(process.cwd(), ".data", "servers", serverData.id);
   await fs.ensureDir(serverDir);
 
+  if (serverType === "discord-bot") {
+    const container = await docker.createContainer({
+      Image: image,
+      name: `oa-server-${serverData.id}`,
+      Tty: true,
+      OpenStdin: true,
+      StdinOnce: false,
+      WorkingDir: "/app",
+      Cmd: ["sh", "-c", "if [ -f package.json ]; then npm install --no-audit --no-fund && npm start; elif [ -f index.js ]; then node index.js; else echo 'Upload your bot files (package.json or index.js) and restart.' && tail -f /dev/null; fi"],
+      ExposedPorts: {
+        [`${serverData.port}/tcp`]: {},
+      },
+      HostConfig: {
+        PortBindings: {
+          [`${serverData.port}/tcp`]: [{ HostPort: `${serverData.port}` }],
+        },
+        Binds: [`${serverDir}:/app`],
+      },
+    });
+    return container.id;
+  }
+
+  if (serverType === "web") {
+    const indexPath = path.join(serverDir, "index.html");
+    if (!(await fs.pathExists(indexPath))) {
+      await fs.writeFile(
+        indexPath,
+        `<!doctype html><html><head><meta charset="utf-8"><title>${String(serverData.name || "OA Web Host").replace(/[<>&]/g, "")}</title></head><body style="background:#050914;color:#e2e8f0;font-family:sans-serif;display:grid;place-items:center;min-height:100vh;margin:0"><div><h1>Web Hosting Ready</h1><p>Upload your HTML/CSS/JS files to the Filesystem tab.</p></div></body></html>`
+      );
+    }
+    const container = await docker.createContainer({
+      Image: image,
+      name: `oa-server-${serverData.id}`,
+      Tty: true,
+      OpenStdin: true,
+      StdinOnce: false,
+      ExposedPorts: {
+        "80/tcp": {},
+      },
+      HostConfig: {
+        PortBindings: {
+          "80/tcp": [{ HostPort: `${serverData.port}` }],
+        },
+        Binds: [`${serverDir}:/usr/share/nginx/html:ro`],
+      },
+    });
+    return container.id;
+  }
+
   const container = await docker.createContainer({
-    Image: DOCKER_IMAGE,
+    Image: image,
     name: `oa-server-${serverData.id}`,
     Tty: true,
     OpenStdin: true,
@@ -56,13 +115,7 @@ export const createServerContainer = async (serverData: any) => {
       `EULA=TRUE`,
       `TYPE=PAPER`,
       `VERSION=${serverData.version}`,
-      // MEMORY specifies the maximum heap size (-Xmx) for the Minecraft server.
-      // We allow allocating more RAM than the VPS has physically available (overcommitting).
-      // Since we don't set HostConfig.Memory limits here, Docker relies on the OS's OOM killer if physical RAM is fully exhausted.
       `MEMORY=${serverData.ram}G`,
-      // INIT_MEMORY sets the initial heap size (-Xms). By keeping this low (e.g., 128M),
-      // the application only consumes memory as it actually needs it during runtime,
-      // rather than reserving the entire 'MEMORY' amount immediately at startup.
       `INIT_MEMORY=128M`,
       `SERVER_PORT=${serverData.port}`,
       `ENABLE_RCON=true`,

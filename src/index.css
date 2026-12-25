@@ -8,6 +8,12 @@
 }
 
 @layer base {
+  :root {
+    --oa-accent: #3b82f6;
+    --oa-accent-soft: rgba(59, 130, 246, 0.16);
+    --oa-accent-border: rgba(59, 130, 246, 0.35);
+  }
+
   html {
     background-color: #03060d;
     color: #f1f5f9;

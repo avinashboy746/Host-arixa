@@ -17,7 +17,7 @@ export interface HostingSubcategory {
 
 export interface HostingCategory {
   id: string;
-  group: "vps" | "minecraft" | "discord" | "games";
+  group: "vps" | "minecraft" | "discord" | "games" | "web";
   name: string;
   shortLabel: string;
   description: string;
@@ -240,6 +240,31 @@ export const HOSTING_CATEGORIES: HostingCategory[] = [
     icon: "globe",
     plans: [],
   },
+  {
+    id: "web-hosting",
+    group: "web",
+    name: "Web Hosting",
+    shortLabel: "Web Hosting",
+    description:
+      "Fast NVMe static and dynamic web hosting with Nginx, SSL readiness, and instant file uploads.",
+    icon: "globe",
+    plans: [
+      {
+        id: "web-starter",
+        name: "Web Starter",
+        price: "₹49",
+        billingCycle: "/mo",
+        specs: ["1 GB Storage", "Unmetered Bandwidth", "Free SSL Ready"],
+      },
+      {
+        id: "web-pro",
+        name: "Web Pro",
+        price: "₹99",
+        billingCycle: "/mo",
+        specs: ["5 GB NVMe", "Custom Domain", "Fast Nginx Stack"],
+      },
+    ],
+  },
 ];
 
 export const CATEGORY_FILTERS = [
@@ -247,7 +272,58 @@ export const CATEGORY_FILTERS = [
   { id: "minecraft", label: "Minecraft" },
   { id: "vps", label: "VPS Hosting" },
   { id: "discord", label: "Discord Bots" },
+  { id: "web", label: "Web Hosting" },
   { id: "games", label: "Game Hosting" },
 ] as const;
 
 export type CategoryFilterId = (typeof CATEGORY_FILTERS)[number]["id"];
+
+export type ThemeAccentKey = "blue" | "emerald" | "purple" | "red" | "amber";
+
+export const THEME_ACCENTS: Record<
+  ThemeAccentKey,
+  { label: string; hex: string; soft: string; border: string; swatchClass: string }
+> = {
+  blue: {
+    label: "Cobalt Blue",
+    hex: "#3b82f6",
+    soft: "rgba(59, 130, 246, 0.16)",
+    border: "rgba(59, 130, 246, 0.35)",
+    swatchClass: "bg-blue-500",
+  },
+  emerald: {
+    label: "Emerald Craft",
+    hex: "#10b981",
+    soft: "rgba(16, 185, 129, 0.16)",
+    border: "rgba(16, 185, 129, 0.35)",
+    swatchClass: "bg-emerald-500",
+  },
+  purple: {
+    label: "Amethyst",
+    hex: "#8b5cf6",
+    soft: "rgba(139, 92, 246, 0.16)",
+    border: "rgba(139, 92, 246, 0.35)",
+    swatchClass: "bg-purple-500",
+  },
+  red: {
+    label: "Redstone",
+    hex: "#ef4444",
+    soft: "rgba(239, 68, 68, 0.16)",
+    border: "rgba(239, 68, 68, 0.35)",
+    swatchClass: "bg-red-500",
+  },
+  amber: {
+    label: "Blaze Gold",
+    hex: "#f59e0b",
+    soft: "rgba(245, 158, 11, 0.16)",
+    border: "rgba(245, 158, 11, 0.35)",
+    swatchClass: "bg-amber-500",
+  },
+};
+
+export function getDaysRemaining(expiresAt?: string | null): number | null {
+  if (!expiresAt) return null;
+  const target = new Date(expiresAt).getTime();
+  if (Number.isNaN(target)) return null;
+  return Math.ceil((target - Date.now()) / (24 * 60 * 60 * 1000));
+}

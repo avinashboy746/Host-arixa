@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Server, LayoutDashboard, Plus, LogOut, X, Settings } from "lucide-react";
+import { Server, LayoutDashboard, Plus, LogOut, X, Settings, Network } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { motion } from "framer-motion";
@@ -8,7 +8,7 @@ import oaBotLogo from "../assets/images/oa_bot_logo_1798089269814.jpg";
 export function Sidebar({ onClose }: { onClose?: () => void }) {
   const location = useLocation();
   const { user, logout } = useAuth();
-  const { panelName } = useSettings();
+  const { panelName, logoUrl } = useSettings();
   
   const links = [
     { name: "Dashboard", path: "/", icon: <LayoutDashboard size={18} /> },
@@ -17,9 +17,12 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
 
   if (user?.role === "admin") {
     links.push({ name: "Create Server", path: "/servers/create", icon: <Plus size={18} /> });
+    links.push({ name: "Nodes", path: "/nodes", icon: <Network size={18} /> });
   }
 
   links.push({ name: "Settings", path: "/settings", icon: <Settings size={18} /> });
+
+  const activeLogo = logoUrl || oaBotLogo;
 
   return (
     <div className="w-64 h-full bg-[#0a0a0c] flex flex-col py-6 border-r border-white/5 relative shadow-2xl z-20">
@@ -30,10 +33,13 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
       )}
       
       <div className="px-6 mb-10 mt-2 flex items-center gap-3">
-        <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-[#081020] border border-blue-400/25 shadow-[0_0_16px_rgba(59,130,246,0.28)] flex-shrink-0">
+        <div
+          className="relative w-9 h-9 rounded-xl overflow-hidden bg-[#081020] flex-shrink-0"
+          style={{ border: "1px solid var(--oa-accent-border)", boxShadow: "0 0 18px var(--oa-accent-soft)" }}
+        >
           <img
-            src={oaBotLogo}
-            alt="OA PANEL logo"
+            src={activeLogo}
+            alt={`${panelName || "OA PANEL"} logo`}
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />

@@ -58,14 +58,16 @@ export default function HostingCategoriesSection() {
   );
   const [copied, setCopied] = useState(false);
 
-  const { discordTicketUrl } = useSettings() || {};
+  const { discordTicketUrl, effectiveCategories, panelName } = useSettings() || {};
   const activeDiscordUrl = (discordTicketUrl || DISCORD_TICKET_URL || "").trim();
   const hasInviteUrl = /^https?:\/\//i.test(activeDiscordUrl);
+  const categories: HostingCategory[] = effectiveCategories || HOSTING_CATEGORIES;
+  const activePanelName = panelName || "OA PANEL";
 
   const visibleCategories =
     activeFilter === "all"
-      ? HOSTING_CATEGORIES
-      : HOSTING_CATEGORIES.filter((cat) => cat.group === activeFilter);
+      ? categories
+      : categories.filter((cat) => cat.group === activeFilter);
 
   const toggleCategory = (id: string) => {
     setExpandedIds((prev) =>
@@ -74,7 +76,7 @@ export default function HostingCategoriesSection() {
   };
 
   const handleCopyMessage = async (label: string) => {
-    const message = `Hi OA PANEL team, I would like to order ${label} and receive my panel login credentials.`;
+    const message = `Hi ${activePanelName} team, I would like to order ${label} and receive my panel login credentials.`;
     try {
       await navigator.clipboard.writeText(message);
       setCopied(true);
@@ -172,8 +174,8 @@ export default function HostingCategoriesSection() {
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
         <div className="max-w-2xl">
-          <p className="text-xs font-medium tracking-wider text-blue-400 mb-3">
-            OA PANEL Plans
+          <p className="text-xs font-medium tracking-wider mb-3" style={{ color: "var(--oa-accent)" }}>
+            {activePanelName} Plans
           </p>
           <h2
             className="text-3xl sm:text-4xl font-bold text-white tracking-tight"
@@ -427,7 +429,7 @@ export default function HostingCategoriesSection() {
               </div>
 
               <div className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3.5 text-sm text-slate-200 leading-relaxed">
-                Hi OA PANEL team, I would like to order{" "}
+                Hi {activePanelName} team, I would like to order{" "}
                 <span className="text-white font-medium">
                   {selectedTicketLabel}
                 </span>{" "}

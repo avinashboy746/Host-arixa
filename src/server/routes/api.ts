@@ -16,6 +16,11 @@ router.get("/settings", async (req, res) => {
   res.json({
     panelName: settings.panelName || "OA PANEL",
     discordTicketUrl: settings.discordTicketUrl || "",
+    logoUrl: settings.logoUrl || "",
+    loginBannerUrl: settings.loginBannerUrl || "",
+    serverBannerUrl: settings.serverBannerUrl || "",
+    themeAccent: settings.themeAccent || "blue",
+    hostingCategories: Array.isArray(settings.hostingCategories) ? settings.hostingCategories : null,
   });
 });
 
